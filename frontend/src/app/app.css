@@ -1,0 +1,88 @@
+/* Contenedores principales ocupando todo el alto */
+.auth-wrapper {
+  height: 100vh;
+  width: 100%;
+}
+
+.main-container {
+  height: 100vh;
+  width: 100vw;
+}
+
+/* Estilos del Banner Izquierdo */
+.sidebar {
+  width: 260px;
+  background-color: #1e293b; /* Color oscuro elegante */
+  color: white;
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid #334155;
+}
+
+.sidebar-header {
+  padding: 20px;
+  text-align: center;
+  border-bottom: 1px solid #334155;
+}
+
+.sidebar-header h3 {
+  margin: 0;
+  font-weight: 500;
+  letter-spacing: 0.5px;
+}
+
+/* Menú de navegación */
+.sidebar-menu {
+  display: flex;
+  flex-direction: column;
+  padding: 20px 10px;
+  gap: 8px;
+  flex-grow: 1; /* Empuja el footer hacia abajo */
+}
+
+.sidebar-menu a {
+  color: #cbd5e1;
+  text-align: left;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 15px;
+  border-radius: 4px;
+}
+
+.sidebar-menu a mat-icon {
+  margin-right: 8px;
+}
+
+/* Estilo para la ruta activa */
+.active-link {
+  background-color: #3b82f6 !important; /* Azul destacado */
+  color: white !important;
+}
+
+.sidebar-footer {
+  padding: 15px;
+  border-top: 1px solid #334155;
+}
+
+.sidebar-footer button {
+  width: 100%;
+  text-align: left;
+}
+
+/* Asegura que el mat-sidenav-content se comporte como un bloque que respeta bloques adyacentes */
+.content-area {
+  background-color: #f8fafc;
+  display: block;
+  overflow: auto;
+  height: 100%;
+}
+
+/* Modifica .page-container para asegurar que se adapte al ancho restante */
+.page-container {
+  padding: 30px;
+  box-sizing: border-box;
+  min-width: 0; /* Evita que las tablas grandes fuercen un desborde extraño */
+  width: 100%;
+}

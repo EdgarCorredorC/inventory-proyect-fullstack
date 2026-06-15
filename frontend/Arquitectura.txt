@@ -1,0 +1,23 @@
+src/app/
+│
+├── core/                           # Lógica central del sistema (Singleton)
+│   ├── config/
+│   │   └── api.config.ts           # Centralización de la URL Base de la API
+│   ├── guards/
+│   │   ├── auth.guard.ts           # Protege rutas privadas de usuarios sin JWT
+│   │   └── login.guard.ts          # Evita que usuarios logueados vuelvan al login
+│   ├── interceptors/
+│   │   └── jwt.interceptor.ts      # Inyecta automáticamente el Bearer Token HTTP
+│   └── services/
+│       ├── auth.service.ts         # Petición de Login, manejo de localStorage y sesión
+│       └── inventario.service.ts   # Peticiones GET de inventario y POST de movimientos
+│
+├── views/                          # Componentes de pantalla de la aplicación
+│   ├── login/                      # Módulo de Autenticación
+│   ├── consulta-datos/             # Tabla de Consulta de Inventario con MatSort
+│   └── registro-datos/             # Formulario Reactivo de Movimientos (Entry/Exit)
+│
+├── app.component.html              # Layout principal con bloques @if/@else y Banner Lateral
+├── app.component.ts                # Lógica del layout y función de Logout
+├── app.config.ts                   # Proveedores globales (Rutas, HTTP, Animaciones)
+└── app.routes.ts                   # Configuración del enrutamiento inteligente

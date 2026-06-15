@@ -1,0 +1,72 @@
+.registro-container {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding-top: 30px;
+  height: 100%;
+}
+
+.registro-card {
+  width: 100%;
+  max-width: 480px; /* Tarjeta ligeramente más delgada y estética */
+  padding: 10px;
+}
+
+.form-layout {
+  display: flex;
+  flex-direction: column;
+  margin-top: 15px;
+}
+
+.full-width {
+  width: 100%;
+  margin-bottom: 5px;
+}
+
+/* Rediseño compacto para los botones Entrada/Salida */
+.toggle-group-container {
+  margin-bottom: 15px;
+  width: 100%;
+}
+
+.compact-toggle {
+  width: 100%;
+  display: flex;
+  height: 38px; /* Altura reducida para que no se vean gigantes */
+}
+
+.compact-toggle mat-button-toggle {
+  flex: 1;
+  line-height: 36px; /* Centrado vertical del texto interno */
+}
+
+.compact-toggle mat-icon {
+  vertical-align: middle;
+  margin-right: 4px;
+  font-size: 18px;
+  width: 18px;
+  height: 18px;
+}
+
+/* Colores de selección sutiles */
+.toggle-entry.mat-button-toggle-checked {
+  background-color: #e6f4ea !important;
+  color: #137333 !important;
+}
+
+.toggle-exit.mat-button-toggle-checked {
+  background-color: #fce8e6 !important;
+  color: #c5221f !important;
+}
+
+/* Espaciado del panel de acciones inferior */
+.card-actions-panel {
+  padding: 8px 16px 16px 16px;
+}
+
+.error-text {
+  color: #ef4444;
+  font-size: 11px;
+  margin-top: 4px;
+  display: block;
+}

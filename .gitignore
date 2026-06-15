@@ -1,0 +1,16 @@
+# --- ANGULAR / NODE ---
+**/node_modules/
+**/.angular/
+**/dist/
+
+# --- .NET / C# ---
+**/bin/
+**/obj/
+**/.vs/
+**/.vscode/
+*.user
+*.suo
+
+# --- SISTEMA ---
+.DS_Store
+Thumbs.db

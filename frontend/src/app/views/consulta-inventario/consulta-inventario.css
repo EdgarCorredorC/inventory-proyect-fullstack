@@ -1,0 +1,27 @@
+.inventario-card {
+  margin: 10px;
+  padding: 15px;
+}
+
+.table-container {
+  margin-top: 20px;
+  overflow-x: auto; /* Permite scroll horizontal solo si la pantalla es muy angosta */
+  width: 100%;
+}
+
+.full-width-table {
+  width: 100%;
+}
+
+.spinner-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 50px 0;
+}
+
+/* Resaltado dinámico para bajo stock */
+.low-stock {
+  color: #ef4444;
+  font-weight: bold;
+}

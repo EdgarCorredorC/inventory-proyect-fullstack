@@ -1,0 +1,62 @@
+<div class="registro-container">
+  <mat-card class="registro-card">
+    <mat-card-header>
+      <mat-card-title>Registrar Movimiento</mat-card-title>
+      <mat-card-subtitle>Ajuste de existencias en el almacén</mat-card-subtitle>
+    </mat-card-header>
+
+    <!-- ID al formulario para poder activarlo desde afuera con el botón -->
+    <mat-card-content>
+      <form [formGroup]="movimientoForm" 
+      id="movimientoForm" 
+      #formDirective="ngForm" 
+      (ngSubmit)="onSubmit(formDirective)" 
+      class="form-layout">
+        
+        <!-- 1. Selector de Producto -->
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Seleccionar Producto</mat-label>
+          <mat-select formControlName="productId">
+            @if (loadingProductos) {
+              <mat-option disabled>Cargando productos...</mat-option>
+            }
+            @for (prod of productos; track prod.idproduct) {
+              <mat-option [value]="prod.idproduct">
+                {{ prod.nameproduct }} (Stock: {{ prod.stockproduct }})
+              </mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+
+        <!-- 2. Botones Toggle Rediseñados -->
+        <div class="toggle-group-container">
+          <mat-button-toggle-group formControlName="type" aria-label="Tipo de Movimiento" class="compact-toggle">
+            <mat-button-toggle value="Entry" class="toggle-entry">
+              <mat-icon>add</mat-icon> Entrada
+            </mat-button-toggle>
+            <mat-button-toggle value="Exit" class="toggle-exit">
+              <mat-icon>remove</mat-icon> Salida
+            </mat-button-toggle>
+          </mat-button-toggle-group>
+          
+          @if (movimientoForm.get('type')?.hasError('required') && movimientoForm.get('type')?.touched) {
+            <small class="error-text">Selección requerida.</small>
+          }
+        </div>
+
+        <!-- 3. Entrada de Cantidad -->
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Cantidad</mat-label>
+          <input matInput type="number" formControlName="quantity" placeholder="Ej. 1" min="1">
+        </mat-form-field>
+
+      </form>
+    </mat-card-content>
+
+    <mat-card-actions align="end" class="card-actions-panel">
+      <button mat-flat-button color="primary" type="submit" form="movimientoForm" [disabled]="movimientoForm.invalid">
+        Guardar Movimiento
+      </button>
+    </mat-card-actions>
+  </mat-card>
+</div>

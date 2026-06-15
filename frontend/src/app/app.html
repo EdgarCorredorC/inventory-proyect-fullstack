@@ -1,0 +1,41 @@
+@if (!authService.isAuthenticated()) {
+  <!-- CASO 1: Si NO está autenticado, solo muestra la pantalla completa (Login) -->
+  <div class="auth-wrapper">
+    <router-outlet></router-outlet>
+  </div>
+} @else {
+  <!-- CASO 2: Si SÍ está autenticado, muestra el Banner Izquierdo y el Contenido -->
+  <mat-sidenav-container class="main-container" autosize>
+    
+    <!-- Banner / Barra Lateral Izquierda -->
+    <mat-sidenav mode="side" opened class="sidebar">
+      <div class="sidebar-header">
+        <h3>Inventario</h3>
+      </div>
+      
+    <nav class="sidebar-menu">
+    <a mat-button routerLink="/consulta" routerLinkActive="active-link">
+      <mat-icon>inventory_2</mat-icon> Consulta Inventario
+    </a>
+    <a mat-button routerLink="/registro" routerLinkActive="active-link">
+      <mat-icon>swap_horiz</mat-icon> Registro Movimientos
+    </a>
+  </nav>
+
+
+      <div class="sidebar-footer">
+        <button mat-button color="warn" (click)="logout()">
+          <mat-icon>logout</mat-icon> Cerrar Sesión
+        </button>
+      </div>
+    </mat-sidenav>
+
+    <!-- Área de Contenido Principal -->
+    <mat-sidenav-content class="content-area">
+      <div class="page-container">
+        <router-outlet></router-outlet>
+      </div>
+    </mat-sidenav-content>
+
+  </mat-sidenav-container>
+}
