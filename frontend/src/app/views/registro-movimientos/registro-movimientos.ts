@@ -1,6 +1,6 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormBuilder, FormGroup, ReactiveFormsModule, Validators, FormGroupDirective } from '@angular/forms';
+import { FormBuilder, FormGroup, ReactiveFormsModule, FormControl, Validators, FormGroupDirective } from '@angular/forms';
 import { InventarioService, Producto } from '../../core/services/inventario';
 
 // Importaciones de Angular Material para el Formulario
@@ -34,12 +34,21 @@ export class RegistroMovimientos implements OnInit {
   private inventarioService = inject(InventarioService);
 
   movimientoForm!: FormGroup;
+  
+  // Control independiente para la barra de búsqueda del selector
+  filtroCtrl = new FormControl('');
+  
   productos: Producto[] = [];
+  
+  // Arreglo intermedio que se mostrará en la interfaz filtrada
+  productosFiltrados: Producto[] = [];
+  
   loadingProductos: boolean = true;
 
   ngOnInit(): void {
     this.initForm();
     this.cargarProductos();
+    this.initFiltro(); // Inicializa el escuchador de búsqueda
   }
 
   private initForm(): void {
@@ -50,14 +59,32 @@ export class RegistroMovimientos implements OnInit {
     });
   }
 
+  // Escucha lo que se escribe en el buscador y filtra el arreglo principal
+  private initFiltro(): void {
+    this.filtroCtrl.valueChanges.subscribe(valor => {
+      const textoBuscado = (valor || '').toLowerCase().trim();
+      
+      if (!textoBuscado) {
+        this.productosFiltrados = [...this.productos];
+        return;
+      }
+
+      this.productosFiltrados = this.productos.filter(prod => 
+        prod.nameproduct.toLowerCase().includes(textoBuscado)
+      );
+    });
+  }
+
   private cargarProductos(): void {
-    this.inventarioService.getInventario().subscribe({
-      next: (data) => {
-        this.productos = data;
-        this.loadingProductos = false;
+    this.loadingProductos = true;
+    this.inventarioService.getProductosParaSelector().subscribe({
+      next: (response) => {
+        this.productos = response; 
+        this.productosFiltrados = response; // Inicialmente los filtrados son todos los productos
+        this.loadingProductos = false; 
       },
       error: (err) => {
-        console.error('Error al cargar catálogo de productos', err);
+        console.error('Error al cargar productos en el formulario de movimientos', err);
         this.loadingProductos = false;
       }
     });
@@ -69,14 +96,13 @@ export class RegistroMovimientos implements OnInit {
         next: (response) => {
           alert(`${response.mensaje}\nProducto: ${response.producto}\nNuevo Stock: ${response.stockActualizado}`);
           
-          //Restablece el estado visual de los campos en Angular Material
           formDirective.resetForm(); 
           this.movimientoForm.reset({ productId: '', quantity: '', type: '' });
+          this.filtroCtrl.setValue(''); // Limpia el buscador al guardar
           this.cargarProductos(); 
         },
         error: (err) => {
           console.error('Error al registrar movimiento', err);
-          // Captura el mensaje de error de .NET
           const mensajeError = err.error?.mensaje || 'Ocurrió un error en el servidor.';
           alert(`Error: ${mensajeError}`);
         }

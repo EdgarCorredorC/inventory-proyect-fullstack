@@ -14,13 +14,21 @@
       </div>
       
     <nav class="sidebar-menu">
-    <a mat-button routerLink="/consulta" routerLinkActive="active-link">
-      <mat-icon>inventory_2</mat-icon> Consulta Inventario
-    </a>
-    <a mat-button routerLink="/registro" routerLinkActive="active-link">
-      <mat-icon>swap_horiz</mat-icon> Registro Movimientos
-    </a>
-  </nav>
+      <a mat-button routerLink="/consulta" routerLinkActive="active-link">
+        <mat-icon>inventory_2</mat-icon> Consulta Inventario
+      </a>
+      
+      <!-- Botón según ROL -->
+      @if (authService.hasRole(['Super Admin', 'Admin'])) {
+        <a mat-button routerLink="/creacion" routerLinkActive="active-link">
+          <mat-icon>add_box</mat-icon> Creación de inventario
+        </a>
+      }
+
+      <a mat-button routerLink="/registro" routerLinkActive="active-link">
+        <mat-icon>swap_horiz</mat-icon> Registro Movimientos
+      </a>
+    </nav>
 
 
       <div class="sidebar-footer">

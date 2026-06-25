@@ -1,0 +1,28 @@
+.creacion-container {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding-top: 30px;
+  height: 100%;
+}
+
+.creacion-card {
+  width: 100%;
+  max-width: 480px; 
+  padding: 10px;
+}
+
+.form-layout {
+  display: flex;
+  flex-direction: column;
+  margin-top: 15px;
+}
+
+.full-width {
+  width: 100%;
+  margin-bottom: 5px;
+}
+
+.card-actions-panel {
+  padding: 8px 16px 16px 16px;
+}

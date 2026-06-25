@@ -1,191 +1,84 @@
+using InventoryApi.Models;
+using InventoryAPI.Endpoints;
 using InventoryAPI.Models;
+using InventoryAPI.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
-using Microsoft.Win32;
-using System.IdentityModel.Tokens.Jwt;
-using System.Security.Claims;
 using System.Text;
-using System.Threading;
 
-namespace InventoryAPI
+namespace InventoryAPI;
+
+public class Program
 {
-    public class Program
+    public static async Task Main(string[] args)
     {
-        public record LoginRequest(string user, string pass);
-        public record MovimientoRequest(int ProductId, int Quantity, string Type);
+        // El WebApplicationBuilder configura los servicios base del contenedor IoC (Inversión de Control)
+        var builder = WebApplication.CreateBuilder(args);
 
-        public static async Task Main(string[] args)
-        {
-            var builder = WebApplication.CreateBuilder(args);
+        // 1. Registro de Infraestructura y Base de Datos (PostgreSQL con ORM Entity Framework Core)
+        builder.Services.AddDbContext<InventoryDbContext>(options =>
+            options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
 
-            // 1. Registrar DbContext de forma segura
-            builder.Services.AddDbContext<InventoryDbContext>(options =>
-                options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
+        // Ciclo de vida Scoped: Crea una instancia del servicio por cada petición HTTP entrante
+        builder.Services.AddScoped<ITokenService, TokenService>();
 
-            // Registrar el servicio de CORS leyendo desde la configuración permitiendo el puerto local de Angular
-            builder.Services.AddCors(options =>
-            {
-                options.AddPolicy("AllowAngularDev", policy =>
-                {
-                    var angularUrl = builder.Configuration["AllowedOrigins:AngularClient"] ?? "http://localhost:4200";
-                    policy.WithOrigins(angularUrl)
-                          .AllowAnyHeader()
-                          .AllowAnyMethod();
-                });
+        // Configuración defensiva de CORS para autorizar únicamente el puerto de desarrollo del cliente Frontend (Angular)
+        builder.Services.AddCors(options => {
+            options.AddPolicy("AllowAngularDev", policy => {
+                var angularUrl = builder.Configuration["AllowedOrigins:AngularClient"] ?? "http://localhost:4200";
+                policy.WithOrigins(angularUrl).AllowAnyHeader().AllowAnyMethod();
             });
+        });
 
-            // LEE CONFIGURACIÓN JWT DESDE APPSETTINGS.JSON
-            var jwtSecretKey = builder.Configuration["Jwt:SecretKey"]
-                ?? throw new InvalidOperationException("JWT SecretKey no está configurada.");
-            var keyBytes = Encoding.UTF8.GetBytes(jwtSecretKey);
-            var jwtIssuer = builder.Configuration["Jwt:Issuer"];
-            var jwtAudience = builder.Configuration["Jwt:Audience"];
+        // 2. Configuración y validación criptográfica estricta del Middleware de Seguridad JWT
+        var jwtSecretKey = builder.Configuration["Jwt:SecretKey"] ?? throw new InvalidOperationException("JWT SecretKey no configurada.");
+        var keyBytes = Encoding.UTF8.GetBytes(jwtSecretKey);
 
-            // 2. Configurar Autenticación JWT
-            builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
-                .AddJwtBearer(options =>
+        builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+            .AddJwtBearer(options => {
+                options.TokenValidationParameters = new TokenValidationParameters
                 {
-                    options.TokenValidationParameters = new TokenValidationParameters
-                    {
-                        ValidateIssuer = true,
-                        ValidIssuer = jwtIssuer,
-                        ValidateAudience = true,
-                        ValidAudience = jwtAudience,
-                        ValidateLifetime = true,
-                        ValidateIssuerSigningKey = true,
-                        IssuerSigningKey = new SymmetricSecurityKey(keyBytes),
-                        ClockSkew = TimeSpan.Zero
-                    };
-                });
-
-            builder.Services.AddAuthorization();
-            builder.Services.AddControllers();
-            builder.Services.AddOpenApi();
-
-            var app = builder.Build();
-
-            // Inicialización limpia y desacoplada de la base de datos
-            await DbInitializer.InitializeAsync(app.Services);
-
-            if (app.Environment.IsDevelopment())
-            {
-                app.MapOpenApi();
-            }
-
-            app.UseHttpsRedirection();
-
-            // Habilitar el Middleware de CORS para permitir solicitudes desde Angular
-            app.UseCors("AllowAngularDev");
-
-            // Middleware de seguridad obligatorios
-            app.UseAuthentication();
-            app.UseAuthorization();
-
-            app.MapGet("/", () => "La aplicación funciona");
-
-            // POST /auth/login - Generar Token JWT
-            app.MapPost("/auth/login", (LoginRequest request) =>
-            {
-                if (request.user == "Usuario" && request.pass == "1234")
-                {
-                    var claims = new[]
-                    {
-                        new Claim(ClaimTypes.Name, request.user),
-                        new Claim(ClaimTypes.Role, "User")
-                    };
-
-                    var signingCredentials = new SigningCredentials(
-                        new SymmetricSecurityKey(keyBytes),
-                        SecurityAlgorithms.HmacSha256
-                    );
-
-                    var token = new JwtSecurityToken(
-                        issuer: jwtIssuer,
-                        audience: jwtAudience,
-                        claims: claims,
-                        expires: DateTime.UtcNow.AddHours(2),
-                        signingCredentials: signingCredentials
-                    );
-
-                    var tokenString = new JwtSecurityTokenHandler().WriteToken(token);
-                    return Results.Ok(new { Token = tokenString });
-                }
-
-                return Results.Unauthorized();
-            });
-
-            // POST /productos/movimiento - Registrar Entrada/Salida en PostgreSQL
-            app.MapPost("/productos/movimiento", async (MovimientoRequest movimiento, InventoryDbContext db) =>
-            {
-                int movementTypeId;
-                if (movimiento.Type.Equals("Entry", StringComparison.OrdinalIgnoreCase))
-                {
-                    movementTypeId = 1;
-                }
-                else if (movimiento.Type.Equals("Exit", StringComparison.OrdinalIgnoreCase))
-                {
-                    movementTypeId = 2;
-                }
-                else
-                {
-                    return Results.BadRequest(new { Mensaje = "Tipo de movimiento inválido." });
-                }
-
-                var producto = await db.Tbproducts.FirstOrDefaultAsync(p => p.Idproduct == movimiento.ProductId);
-                if (producto == null) return Results.NotFound(new { Mensaje = "Producto no encontrado." });
-
-                if (movementTypeId == 1)
-                {
-                    producto.Stockproduct += movimiento.Quantity;
-                }
-                else
-                {
-                    if (producto.Stockproduct < movimiento.Quantity)
-                        return Results.BadRequest(new { Mensaje = $"Stock insuficiente. Stock disponible: {producto.Stockproduct}" });
-
-                    producto.Stockproduct -= movimiento.Quantity;
-                }
-
-                var nuevoMovimiento = new Tbproductsmovement
-                {
-                    Productid = movimiento.ProductId,
-                    Movementstypeid = movementTypeId,
-                    Quantity = movimiento.Quantity,
-                    Movementdate = DateTime.SpecifyKind(DateTime.UtcNow, DateTimeKind.Unspecified)
+                    ValidateIssuer = true,
+                    ValidIssuer = builder.Configuration["Jwt:Issuer"],
+                    ValidateAudience = true,
+                    ValidAudience = builder.Configuration["Jwt:Audience"],
+                    ValidateLifetime = true, // Rechaza automáticamente tokens expirados
+                    ValidateIssuerSigningKey = true, // Verifica que la firma del token no haya sido manipulada
+                    IssuerSigningKey = new SymmetricSecurityKey(keyBytes),
+                    ClockSkew = TimeSpan.Zero // Elimina el tiempo de gracia de 5 minutos por defecto para asegurar la expiración exacta
                 };
+            });
 
-                db.Tbproductsmovements.Add(nuevoMovimiento);
-                await db.SaveChangesAsync();
+        builder.Services.AddAuthorization();
+        builder.Services.AddControllers();
+        builder.Services.AddOpenApi(); // Generación automática de especificaciones OpenAPI/Swagger
 
-                return Results.Ok(new
-                {
-                    Mensaje = "Movimiento registrado.",
-                    Producto = producto.Nameproduct,
-                    StockActualizado = producto.Stockproduct
-                });
-            })
-            .RequireAuthorization();
+        var app = builder.Build();
 
-            // GET /productos/inventario - Ver todos los productos
-            app.MapGet("/productos/inventario", async (InventoryDbContext db) =>
-            {
-                var inventario = await db.Tbproducts
-                    .Select(p => new {
-                        p.Idproduct,
-                        p.Nameproduct,
-                        p.Stockproduct
-                    })
-                    .ToListAsync();
+        // Inicialización automatizada del sembrado de datos en frío (Seed Data)
+        await DbInitializer.InitializeAsync(app.Services);
 
-                return Results.Ok(inventario);
-            })
-            .RequireAuthorization();
+        if (app.Environment.IsDevelopment()) app.MapOpenApi();
 
-            app.Run();
-        }
+        // PIPELINE DE MIDDLEWARES (El orden de ejecución de las capas es crítico para la seguridad)
+        app.UseHttpsRedirection();
+        app.UseCors("AllowAngularDev"); // Aplica las políticas de orígenes cruzados antes de autenticar
+        app.UseAuthentication(); // Primero identifica quién es el usuario mediante el JWT
+        app.UseAuthorization(); // Segundo evalúa si tiene el Rol requerido para el endpoint
+
+        app.MapGet("/", () => "La aplicación funciona de forma modular y limpia.");
+
+        // =========================================================================
+        // INYECCIÓN DE LOS MÓDULOS DE ENDPOINTS SEPARADOS (Clean Architecture)
+        // =========================================================================
+        app.MapAuthEndpoints();
+        app.MapProductEndpoints();
+
+        app.Run(); // Arranca el servidor web Kestrel nativo de .NET
     }
 }
+
 
 /*
  * dotnet add package Microsoft.EntityFrameworkCore --version 9.0.0
@@ -194,4 +87,6 @@ namespace InventoryAPI
  * dotnet add package Microsoft.EntityFrameworkCore.Tools --version 9
  * dotnet tool install --global dotnet-ef
  * dotnet ef dbcontext scaffold "Host=localhost;Database=InventoryDB;Username=postgres;Password=" Npgsql.EntityFrameworkCore.PostgreSQL -o Models
+ * ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------*
+ * dotnet add package BCrypt.Net-Next
 */

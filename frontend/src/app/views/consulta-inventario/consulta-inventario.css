@@ -1,27 +1,20 @@
-.inventario-card {
-  margin: 10px;
-  padding: 15px;
-}
-
-.table-container {
-  margin-top: 20px;
-  overflow-x: auto; /* Permite scroll horizontal solo si la pantalla es muy angosta */
-  width: 100%;
-}
-
-.full-width-table {
-  width: 100%;
-}
-
-.spinner-container {
+/* Estilos para el nuevo panel inferior de control de páginas */
+.paginacion-container {
   display: flex;
-  justify-content: center;
+  justify-content: space-between;
   align-items: center;
-  padding: 50px 0;
+  margin-top: 15px;
+  padding: 10px 5px;
+  border-top: 1px solid #e0e0e0;
 }
 
-/* Resaltado dinámico para bajo stock */
-.low-stock {
-  color: #ef4444;
-  font-weight: bold;
+.info-paginas {
+  font-size: 14px;
+  color: #4b5563;
+}
+
+/* Ajustes visuales para deshabilitar botones de forma limpia */
+button[disabled] {
+  opacity: 0.5;
+  cursor: not-allowed;
 }

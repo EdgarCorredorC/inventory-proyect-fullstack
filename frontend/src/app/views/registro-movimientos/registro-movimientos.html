@@ -17,13 +17,28 @@
         <mat-form-field appearance="outline" class="full-width">
           <mat-label>Seleccionar Producto</mat-label>
           <mat-select formControlName="productId">
+            
+            <!-- CAJA DE BÚSQUEDA INTEGRADA -->
+            <div class="buscador-combo-container">
+              <mat-icon class="buscador-icon">search</mat-icon>
+              <input matInput 
+                     [formControl]="filtroCtrl" 
+                     placeholder="Buscar producto..." 
+                     class="buscador-input"
+                     (keydown)="$event.stopPropagation()"> <!-- Evita que al presionar espacio se cierre el menú -->
+            </div>
+            
             @if (loadingProductos) {
               <mat-option disabled>Cargando productos...</mat-option>
             }
-            @for (prod of productos; track prod.idproduct) {
+
+            <!-- Ahora recorremos el arreglo dinámico productosFiltrados -->
+            @for (prod of productosFiltrados; track prod.idproduct) {
               <mat-option [value]="prod.idproduct">
                 {{ prod.nameproduct }} (Stock: {{ prod.stockproduct }})
               </mat-option>
+            } @empty {
+              <mat-option disabled>No se encontraron productos</mat-option>
             }
           </mat-select>
         </mat-form-field>

@@ -11,5 +11,9 @@ public partial class Tbproduct
 
     public int Stockproduct { get; set; }
 
+    public bool Isactive { get; set; }
+
+    public int Lastmodifieduserid { get; set; }
+
     public virtual ICollection<Tbproductsmovement> Tbproductsmovements { get; set; } = new List<Tbproductsmovement>();
 }

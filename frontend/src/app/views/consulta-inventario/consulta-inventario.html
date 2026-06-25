@@ -1,34 +1,53 @@
 <mat-card class="inventario-card">
-  <mat-card-header>
-    <mat-card-title>Lista de productos</mat-card-title>
-  </mat-card-header>
+  <h2>Lista de productos en Inventario</h2>
 
-  <mat-card-content class="table-container">
-    @if (loading) {
-      <div class="spinner-container">
-        <mat-progress-spinner mode="indeterminate" color="primary"></mat-progress-spinner>
-      </div>
-    } @else {
+  <!-- Contenedor del Spinner de Carga (Programación Defensiva de Experiencia de Usuario) -->
+  <div *ngIf="loading" class="spinner-container">
+    <mat-spinner diameter="50"></mat-spinner>
+  </div>
 
-      <table mat-table [dataSource]="dataSource" matSort matSortDisableClear class="mat-elevation-z1 full-width-table">
-        
-        <!-- Columna Nombre -->
-        <ng-container matColumnDef="nameproduct">
-          <th mat-header-cell *matHeaderCellDef mat-sort-header> Nombre del Producto </th>
-          <td mat-cell *matCellDef="let producto"> {{producto.nameproduct}} </td>
-        </ng-container>
+  <!-- Contenedor Principal de la Tabla de Datos -->
+  <div *ngIf="!loading" class="table-container">
+    <table mat-table [dataSource]="dataSource" matSort class="full-width-table mat-elevation-z1">
+      
+      <!-- Columna: Nombre del Producto -->
+      <ng-container matColumnDef="nameproduct">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header> Nombre del Producto </th>
+        <td mat-cell *matCellDef="let producto"> {{producto.nameproduct}} </td>
+      </ng-container>
 
-        <!-- Columna Stock -->
-        <ng-container matColumnDef="stockproduct">
-          <th mat-header-cell *matHeaderCellDef mat-sort-header> Cantidad (Stock) </th>
-          <td mat-cell *matCellDef="let producto" [ngClass]="{'low-stock': producto.stockproduct < 1}"> 
-            {{producto.stockproduct}} 
-          </td>
-        </ng-container>
+      <!-- Columna: Cantidad (Stock) con CSS condicional para alertas -->
+      <ng-container matColumnDef="stockproduct">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header> Cantidad (Stock) </th>
+        <td mat-cell *matCellDef="let producto" [ngClass]="{'low-stock': producto.stockproduct <= 3}"> 
+          {{producto.stockproduct}} 
+        </td>
+      </ng-container>
 
-        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-        <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
-      </table>
-    }
-  </mat-card-content>
+      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+    </table>
+
+    <!-- ========================================================================= -->
+    <!-- NUEVO PANEL DE CONTROL DE PAGINACIÓN                                      -->
+    <!-- ========================================================================= -->
+    <div class="paginacion-container">
+      <button mat-flat-button color="primary" 
+              [disabled]="!tieneAnterior" 
+              (click)="cambiarPagina(paginaActual - 1)">
+        <mat-icon>chevron_left</mat-icon> Anterior
+      </button>
+
+      <span class="info-paginas">
+        Página <strong>{{paginaActual}}</strong> de <strong>{{totalPaginas}}</strong>
+      </span>
+
+      <button mat-flat-button color="primary" 
+              [disabled]="!tieneSiguiente" 
+              (click)="cambiarPagina(paginaActual + 1)">
+        Siguiente <mat-icon>chevron_right</mat-icon>
+      </button>
+    </div>
+
+  </div>
 </mat-card>
